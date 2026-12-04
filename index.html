@@ -1,0 +1,110 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dieta"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="manifest.json">
+<style>:root{color-scheme:light dark;padding:env(safe-area-inset-top,0px) 0 0}body{margin:0}[hidden]{display:none!important}</style></head><body>
+<title>Minha Dieta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: app iOS de coluna única, 3 abas, barra inferior */
+:root{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e;--mut:#6c6c70;--line:#e3e3e8;--acc:#1f8a4c;--soft:#e4f4ea;--bar:rgba(249,249,251,.88);--f:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--mut:#98989f;--line:#303033;--acc:#30d158;--soft:#12311d;--bar:rgba(22,22,24,.88);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--mut:#98989f;--line:#303033;--acc:#30d158;--soft:#12311d;--bar:rgba(22,22,24,.88);color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.4 var(--f);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:520px;margin:0 auto;padding-block:20px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:32px;margin:0;letter-spacing:-.02em}h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:28px 4px 8px;font-weight:600}
+.sub{color:var(--mut);margin:2px 0 18px}
+.card{background:var(--card);border-radius:18px;overflow:hidden}.pad{padding:18px}
+.hero{display:flex;gap:18px;align-items:center}
+.ring{width:118px;height:118px;flex:none;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:11}
+.big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.mut{color:var(--mut);font-size:14px}
+.row{display:flex;gap:12px;align-items:flex-start;padding:15px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.row>div{flex:1;min-width:0}.name{font-weight:600}.k{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px;white-space:nowrap}
+input[type=checkbox]{appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);margin:0;flex:none;display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}input[type=checkbox]:checked::after{content:"✓";color:var(--card);font-weight:800;font-size:15px}
+.done .name{color:var(--mut);text-decoration:line-through}
+ul{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:14px}
+select,input[type=number]{font:16px var(--f);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;box-sizing:border-box}
+select{margin-top:10px}
+button{font:600 16px var(--f);border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:var(--card);cursor:pointer}
+button.ghost{background:var(--soft);color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tip{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:14px;margin-top:16px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px env(safe-area-inset-right,0px) calc(6px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
+nav button{flex:1;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px}
+nav button[aria-current=page]{color:var(--acc)}nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.form{display:flex;gap:10px;margin-top:14px}.form input{flex:1;min-width:0}
+</style>
+<main>
+<section id="hoje">
+<h1>Hoje</h1><p class="sub" id="data"></p>
+<div class="card pad hero">
+<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke="var(--soft)"/><circle id="arc" cx="60" cy="60" r="52" stroke="var(--acc)" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+<div><div class="big" id="kcal">0</div><div class="mut" id="meta"></div><div class="mut" id="prot"></div></div></div>
+<h2>Refeições</h2><div class="card" id="meals"></div>
+<div class="tip">Na primeira semana, se pesar no estômago, deixe o Shake 3 de fora e inclua depois.</div>
+</section>
+<section id="compras" hidden>
+<h1>Compras</h1><p class="sub">Lista da semana, só pra você</p>
+<div class="card pad"><div class="big">≈ R$ 244</div><div class="mut">por semana (faixa de R$ 220 a R$ 280). Preços estimados.</div><div class="mut" id="falta"></div></div>
+<h2>Itens</h2><div class="card" id="lista"></div>
+<p><button class="ghost" id="zerar">Começar nova semana</button></p>
+<div class="tip">Pra economizar: troque parte do peito por coxa, use rapadura no lugar do mel, compre grãos no atacarejo e banana e legumes no sacolão.</div>
+</section>
+<section id="peso" hidden>
+<h1>Peso</h1><p class="sub">Pese 1 vez por semana, em jejum</p>
+<div class="card pad"><div class="big" id="atual"></div><div class="mut" id="imc"></div><div class="mut" id="ritmo"></div>
+<form class="form" id="f"><input type="number" id="kg" step="0.1" min="30" max="200" inputmode="decimal" placeholder="Peso de hoje (kg)" aria-label="Peso de hoje em kg" required><button>Salvar</button></form></div>
+<h2>Histórico</h2><div class="card" id="hist"></div>
+<div class="tip">Seu ganho ideal é constante e gradual. Acima de 0,7 kg por semana por várias semanas, dá pra reduzir um pouco. Vale acompanhar com médico ou nutricionista.</div>
+</section>
+</main>
+<nav>
+<button data-t="hoje" aria-current="page"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 1-3 4-3 8h3v10"/></svg>Hoje</button>
+<button data-t="compras"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>Compras</button>
+<button data-t="peso"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg>Peso</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const D=[["coxa","Coxa/sobrecoxa 150 g",1010,61],["ovos","4 ovos",1010,47],["pernil","Pernil 130 g",1000,60],["sard","1 lata de sardinha + 1 ovo",970,48],["figado","Fígado 130 g (máx. 1x/semana)",970,59]];
+const SEMANA=["sard","coxa","ovos","coxa","ovos","coxa","pernil"];
+const M=[["s1","Shake 1 · manhã",995,35,["500 ml de leite integral","3 bananas","105 g de aveia"]],
+["al","Almoço",930,56,["430 g de arroz cozido","150 g de feijão","120 g de peito de frango","Legumes ou salada"]],
+["s2","Shake 2 · tarde",715,31,["400 ml de leite","40 g de leite em pó","40 g de aveia","1 banana e cacau"]],
+["ja","Janta",0,0,[]],
+["s3","Shake 3 · noite",380,12,["300 ml de leite","1 banana","10 g de aveia","20 g de mel ou rapadura"]]];
+const C=[["Leite (8,5 L) e leite em pó (300 g)",70],["Peito de frango (1,2 kg)",31],["Coxa (1 kg), pernil (200 g), 9 ovos e 1 sardinha",33],["35 bananas",28],["Aveia (1,1 kg) e mel ou rapadura (150 g)",26],["Arroz e macarrão (1,2 kg cada), feijão (500 g)",21],["Legumes, molho de tomate, cacau e óleo",35]];
+let S={dia:"",feito:{},janta:"",compras:{},pesos:[["2026-12-04",60]]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("dieta")))}catch(e){}
+const salvar=()=>{try{localStorage.setItem("dieta",JSON.stringify(S))}catch(e){}};
+const iso=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const br=s=>s.split("-").reverse().join("/"),n=v=>v.toLocaleString("pt-BR");
+function virar(){if(S.dia!==iso()){S.dia=iso();S.feito={};S.janta=SEMANA[new Date().getDay()]}}
+function linha(id,ok,html){return `<div class="row${ok?" done":""}"><input type="checkbox" id="${id}" ${ok?"checked":""}><div>${html}</div></div>`}
+function render(){
+virar();
+const j=D.find(d=>d[0]===S.janta)||D[0];let k=0,p=0,t=0;
+$("meals").innerHTML=M.map(m=>{const ja=m[0]==="ja",kc=ja?j[2]:m[2],pr=ja?j[3]:m[3],ok=!!S.feito[m[0]];t+=kc;if(ok){k+=kc;p+=pr}
+const itens=ja?["410 g de macarrão cozido","Molho de tomate e legumes",j[1]]:m[4];
+return linha("m-"+m[0],ok,`<label for="m-${m[0]}" class="name">${m[1]}</label> <span class="k">${n(kc)} kcal</span><ul>${itens.map(i=>`<li>${i}</li>`).join("")}</ul>`+(ja?`<select id="sel" aria-label="Proteína da janta">${D.map(d=>`<option value="${d[0]}" ${d===j?"selected":""}>${d[1]}</option>`).join("")}</select>`:""))}).join("");
+$("kcal").textContent=n(k);$("meta").textContent=`de ${n(t)} kcal · faltam ${n(t-k)}`;$("prot").textContent=`${p} g de proteína`;
+$("arc").style.strokeDashoffset=326.7*(1-k/t);$("arc").style.opacity=k?1:0;
+$("data").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+$("lista").innerHTML=C.map((c,i)=>linha("c-"+i,!!S.compras[i],`<label for="c-${i}" class="name">${c[0]}</label><div class="k">≈ R$ ${c[1]}</div>`)).join("");
+$("falta").textContent=`Falta comprar: ≈ R$ ${C.reduce((a,c,i)=>a+(S.compras[i]?0:c[1]),0)}`;
+const w=[...S.pesos].sort((a,b)=>a[0].localeCompare(b[0])),u=w[w.length-1];
+if(u){$("atual").textContent=n(u[1])+" kg";$("imc").textContent=`IMC ${n(+(u[1]/1.85**2).toFixed(1))} · saudável a partir de 18,5 (cerca de 63,5 kg)`;
+const dias=(new Date(u[0])-new Date(w[0][0]))/864e5;$("ritmo").textContent=dias>=7?`Ritmo: ${n(+((u[1]-w[0][1])/dias*7).toFixed(2))} kg por semana`:"O ritmo aparece depois de 1 semana de registros."}
+else{$("atual").textContent="Sem registro";$("imc").textContent=$("ritmo").textContent=""}
+$("hist").innerHTML=w.length?w.reverse().map(x=>`<div class="row"><div><span class="name">${n(+x[1])} kg</span><div class="k">${br(x[0])}</div></div><button class="ghost" data-del="${x[0]}">Apagar</button></div>`).join(""):'<div class="pad mut">Salve seu primeiro peso acima.</div>';
+}
+document.addEventListener("change",e=>{const id=e.target.id;if(id==="sel")S.janta=e.target.value;else if(id.startsWith("m-"))S.feito[id.slice(2)]=e.target.checked;else if(id.startsWith("c-"))S.compras[id.slice(2)]=e.target.checked;else return;salvar();render()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.t){for(const s of ["hoje","compras","peso"])$(s).hidden=s!==b.dataset.t;document.querySelectorAll("nav button").forEach(x=>x===b?x.setAttribute("aria-current","page"):x.removeAttribute("aria-current"));scrollTo(0,0)}
+if(b.id==="zerar"){S.compras={};salvar();render()}
+if(b.dataset.del){S.pesos=S.pesos.filter(x=>x[0]!==b.dataset.del);salvar();render()}});
+$("f").addEventListener("submit",e=>{e.preventDefault();const v=parseFloat($("kg").value);if(!v)return;S.pesos=S.pesos.filter(x=>x[0]!==iso()).concat([[iso(),v]]);$("kg").value="";salvar();render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+render();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
